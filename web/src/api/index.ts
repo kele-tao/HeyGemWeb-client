@@ -1,9 +1,10 @@
-import { http, uploadWithProgress } from './client'
+import { http, request, uploadWithProgress } from './client'
 import type {
   AuditionResult,
   Avatar,
   Bootstrap,
   ListQuery,
+  ShareMeta,
   ShareResult,
   SystemStatus,
   Video,
@@ -106,12 +107,24 @@ export const videos = {
   unshare: (id: string) => http.delete<null>(`/api/videos/${id}/share`),
 }
 
+/** 公开分享（免登录）：只暴露单个作品的元信息与视频流 */
+export const share = {
+  meta: (token: string) =>
+    request<ShareMeta>(`/api/share/${encodeURIComponent(token)}/meta`, {
+      auth: false,
+      retryOn401: false,
+    }),
+  /** 视频流地址（支持 Range，直接作为 <video src> / 下载地址） */
+  streamUrl: (token: string) => `/api/share/${encodeURIComponent(token)}`,
+}
+
 export const api = {
   systemStatus,
   bootstrap,
   avatars,
   voices,
   videos,
+  share,
 }
 
 export default api

@@ -65,7 +65,7 @@ export default function AvatarCard({ avatar, onDelete, onRename, onUse, busy }: 
 
         <div className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-black/55 to-transparent" />
         <div className="absolute left-2 top-2">
-          <StatusBadge kind="avatar" status={avatar.status} />
+          <StatusBadge kind="avatar" status={avatar.status} onPreview />
         </div>
 
         {processing && (

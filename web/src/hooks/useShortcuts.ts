@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 
 /**
  * 全局快捷键
@@ -12,8 +12,12 @@ import { useNavigate } from 'react-router-dom'
  */
 export function useGlobalShortcuts() {
   const navigate = useNavigate()
+  const { pathname } = useLocation()
+  // 公开分享页不接管键盘导航（访客不在工作台内）
+  const disabled = pathname.startsWith('/s/')
 
   useEffect(() => {
+    if (disabled) return
     let prefix: string | null = null
     let prefixTimer: ReturnType<typeof setTimeout> | null = null
 
@@ -62,5 +66,5 @@ export function useGlobalShortcuts() {
       document.removeEventListener('keydown', handle)
       if (prefixTimer) clearTimeout(prefixTimer)
     }
-  }, [navigate])
+  }, [navigate, disabled])
 }

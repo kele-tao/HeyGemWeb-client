@@ -19,6 +19,7 @@ const AvatarsPage = lazy(() => import('@/pages/AvatarsPage'))
 const VoicesPage = lazy(() => import('@/pages/VoicesPage'))
 const EditorPage = lazy(() => import('@/pages/EditorPage'))
 const LoginPage = lazy(() => import('@/pages/LoginPage'))
+const SharePage = lazy(() => import('@/pages/SharePage'))
 
 function PageFallback() {
   return (
@@ -51,6 +52,14 @@ export default function App() {
       <Suspense fallback={<LoadingScreen />}>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
+          <Route
+            path="/s/:token"
+            element={
+              <Suspense fallback={<LoadingScreen />}>
+                <SharePage />
+              </Suspense>
+            }
+          />
 
           <Route
             element={
@@ -111,8 +120,10 @@ export default function App() {
           </Route>
         </Routes>
       </Suspense>
-      {/* 新手引导只在已登录的非登录页出现 */}
-      {user && location.pathname !== '/login' && <Onboarding />}
+      {/* 新手引导只在已登录的工作台页面出现（登录页与公开分享页不打扰） */}
+      {user && location.pathname !== '/login' && !location.pathname.startsWith('/s/') && (
+        <Onboarding />
+      )}
     </ErrorBoundary>
   )
 }

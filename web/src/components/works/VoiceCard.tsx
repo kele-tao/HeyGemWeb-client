@@ -79,9 +79,11 @@ export default function VoiceCard({ voice, onDelete, onRename, busy }: Props) {
           <div className="truncate text-sm font-medium" title={voice.name}>
             {voice.name}
           </div>
-          <div className="num mt-0.5 text-[11px] text-[rgb(var(--text-3))]">
-            {formatDateTime(voice.created_at)}
-            {voice.duration_ms != null && ` · ${formatDuration(voice.duration_ms)}`}
+          <div className="num mt-0.5 flex flex-wrap items-center gap-x-1 text-[11px] text-[rgb(var(--text-3))]">
+            <span>{formatDateTime(voice.created_at)}</span>
+            {voice.duration_ms != null && (
+              <span>· {formatDuration(voice.duration_ms)}</span>
+            )}
           </div>
         </div>
         <div className="flex items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">

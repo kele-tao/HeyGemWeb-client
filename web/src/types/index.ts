@@ -137,6 +137,13 @@ export interface ShareResult {
   share_url: string
 }
 
+/** GET /api/share/{token}/meta（免登录） */
+export interface ShareMeta {
+  title: string
+  duration_ms: number | null
+  created_at: string
+}
+
 /** POST /api/voices/{id}/audition */
 export interface AuditionResult {
   url: string

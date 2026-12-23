@@ -184,6 +184,27 @@ export default function WorksPage() {
                 </button>
               )
             }
+            extra={
+              videos.length === 0 ? (
+                <ol className="mx-auto grid max-w-2xl grid-cols-1 gap-2 text-left sm:grid-cols-3">
+                  {[t('works.stepAvatar'), t('works.stepVoice'), t('works.stepCreate')].map(
+                    (step, index) => (
+                      <li
+                        key={step}
+                        className="flex items-start gap-2 rounded-lg border border-[rgb(var(--hairline))] bg-[rgb(var(--surface-2))] px-3 py-2.5"
+                      >
+                        <span className="num flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-md bg-[rgb(var(--surface-3))] text-[11px] font-medium text-[rgb(var(--text-2))]">
+                          {index + 1}
+                        </span>
+                        <span className="text-xs leading-relaxed text-[rgb(var(--text-2))]">
+                          {step}
+                        </span>
+                      </li>
+                    ),
+                  )}
+                </ol>
+              ) : undefined
+            }
           />
         </div>
       ) : (
@@ -208,6 +229,7 @@ export default function WorksPage() {
         video={playing}
         onClose={() => setPlaying(null)}
         onDownload={() => playing && downloadVideo(playing)}
+        onShare={() => playing && handleShare(playing)}
       />
       <FailDiagnoseModal
         video={failTarget}

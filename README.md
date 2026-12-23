@@ -13,15 +13,24 @@
 
 ## 🖼️ 界面预览
 
-> 下列截图由 `backend/scripts/e2e_smoke.py` 与 Playwright 在真实运行环境中抓取（mock 模式）。
+> 下列截图由 `backend/scripts/capture_screenshots.py` 在真实运行的前后端（mock 模式）上抓取，
+> 可原样复现：`cd backend && python scripts/capture_screenshots.py`（需先启动后端 8000 与前端 8080）。
 
-| 登录 / 注册 | 工作台（首跑引导） | 作品库空状态 |
+| 登录 / 注册 | 工作台（首跑引导） | 作品库（空态 + 三步引导） |
 |------|--------|----------|
 | ![登录](img/v3-login.png) | ![工作台](img/v3-home-empty.png) | ![作品库](img/v3-works.png) |
 
-| 移动端 390 宽 | 数字人 | 账户设置 |
+| 工作台（有数据） | 作品库（生成结果） | 四步编辑器 |
 |------|--------|--------|
-| ![移动端](img/v3-home-mobile.png) | ![数字人](img/v3-avatars-filled.png) | ![账户设置](img/v3-account-settings.png) |
+| ![工作台](img/v3-home-filled.png) | ![作品](img/v3-works-filled.png) | ![编辑器](img/v3-editor.png) |
+
+| 数字人 | 声音 | 公开分享落地页 |
+|------|--------|--------|
+| ![数字人](img/v3-avatars-filled.png) | ![声音](img/v3-voices-filled.png) | ![分享页](img/v3-share.png) |
+
+| 账户设置 | 浅色主题（等价可用） | 移动端 390 宽 |
+|------|--------|--------|
+| ![账户设置](img/v3-account-settings.png) | ![浅色主题](img/v3-home-light.png) | ![移动端](img/v3-home-mobile.png) |
 
 ---
 
@@ -33,6 +42,7 @@
 - **数据私有（REQ-002）** — 单库共享表 + 行级 `user_id` 归属；跨用户访问统一返回"不存在"，不泄露资源是否存在
 - **任务不丢（REQ-003/004）** — 数据库即队列；状态机 `queued → processing → success/failed`，失败可重试，服务重启后继续推进
 - **完整创作链路（REQ-008/009/010/011）** — 数字人管理、声音克隆与试听缓存、四步编辑器、作品库筛选/播放/下载/分享
+- **公开分享落地页（`/s/:token`）** — 分享链接是免登录落地页：标题、时长、发布时间、可直接播放与下载；链接被撤销或作品被删除时给出"分享链接已失效"提示，不暴露作者与其他资源
 - **商业级视觉（REQ-005）** — 暗色影棚风（近黑中性色 + 暖铜强调色）、细边框与表面色阶分层、预览为视觉主角、浅色主题等价可用
 - **账户设置（REQ-012）** — 侧栏账号区打开设置弹窗：展示邮箱与注册/最近登录时间，可改密码（需原密码，改后其他会话被撤销）
 - **可访问性（REQ-014）** — 全键盘可达与可见焦点环、弹窗焦点陷阱 + Esc 关闭、破坏性操作二次确认、三档宽度无横向滚动
@@ -106,12 +116,21 @@ cd deploy && docker compose up -d
 ## 🧪 测试
 
 ```bash
-cd backend && python -m pytest -q        # 37 passed
+cd backend && python -m pytest -q        # 38 passed
 cd web && npx tsc --noEmit               # 0 error
 cd web && npm run build                  # 构建成功
 ```
 
 后端用例覆盖：账号生命周期（注册/登录/刷新轮换/退出撤销/改密）、双账号越权矩阵、任务状态机与租约回收、上传格式/时长校验、mock 生成全链路、分享链接生命周期、签名 URL 过期与归属绑定、生产禁 mock 守卫。
+
+端到端脚本（需先启动后端 mock 模式 8000 与前端 8080，均为真实浏览器驱动）：
+
+```bash
+cd backend
+python scripts/e2e_smoke.py              # 19/19：登录注册、三档宽度无横向滚动、深浅主题、无障碍、账户设置弹窗
+python scripts/e2e_flow.py               # 12/12：上传数字人/声音 → 编辑器四步生成 → 作品完成 → 分享落地页（含失效态）
+python scripts/capture_screenshots.py    # 重新生成上方全部 README 截图（写入 img/v3-*.png）
+```
 
 ---
 
@@ -167,7 +186,8 @@ cd web && npm run build                  # 构建成功
 | GET | `/api/videos/progress?ids=` | 批量进度轮询（含排队位次） |
 | POST/DELETE | `/api/videos/{id}/share` | 签发 / 撤销分享链接 |
 | GET | `/api/media/{kind}/{id}?exp=&sig=` | 受保护媒体（短时签名，支持 Range） |
-| GET | `/api/share/{token}` | 免登录播放单个作品 |
+| GET | `/api/share/{token}` | 免登录播放单个作品（视频流，支持 Range） |
+| GET | `/api/share/{token}/meta` | 分享作品元信息（标题 / 时长 / 发布时间），供落地页使用 |
 
 **错误响应**统一为 `{"code", "message", "request_id"}`，`message` 为可直接展示的中文文案。
 
@@ -205,11 +225,12 @@ HeyGemWeb-client/
 │   ├── migrations/             # Alembic 单一迁移链
 │   ├── assets/mock/            # 模拟模式占位素材（sample.wav/mp4、thumb.jpg）
 │   ├── tests/                  # pytest 白盒测试
+│   ├── scripts/                # api_smoke / e2e_smoke / e2e_flow / capture_screenshots
 │   └── data/                   # 运行时数据根 DATA_ROOT（已被 gitignore）
 ├── deploy/                     # docker compose + k8s + Dockerfile + nginx
 ├── ai-docs/                    # 需求与设计文档（唯一事实源，本地维护）
 ├── CHANGELOG.md / CONTRIBUTING.md / LICENSE / README.md
-└── img/
+└── img/                        # README 截图（由 backend/scripts/capture_screenshots.py 生成）
 ```
 
 ---
@@ -226,7 +247,7 @@ HeyGemWeb-client/
 
 ## ⚠️ 已知限制
 
-1. **分享链接是裸视频流**：`/api/share/{token}` 直接返回 mp4，没有独立的分享落地页（契约预留了 `/meta` 接口，可后续补前端 `/s/:token` 路由）。
+1. **分享落地页只展示单个作品**：`/s/{token}` 无播放列表、无评论与互动，也不支持自定义封面；`/api/share/{token}` 仍是可被任意播放器直接消费的裸视频流（落地页内的播放器与下载也走它）。
 2. **登录限流为进程内计数**：多实例部署时会退化为"每实例独立计数"，需换 Redis 才能全局生效。
 3. **未做邮箱验证与找回密码**：本期无邮件服务，属于运营链路范围外。
 4. **未做计费/套餐、团队协作、运营管理后台**：已在需求范围声明中排除；账号 `disabled` 状态在数据层预留但无管理接口。

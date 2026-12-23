@@ -7,7 +7,7 @@ services:
     build:
       context: ../backend
       dockerfile: ../deploy/Dockerfile.backend
-    image: heygem/backend:3.0.0
+    image: heygem/backend:3.1.0
     command: ["python", "main.py"]
     environment:
       HEYGEM_APP_ENV: "production"
@@ -41,7 +41,7 @@ services:
     build:
       context: ../web
       dockerfile: ../deploy/Dockerfile.web
-    image: heygem/web:3.0.0
+    image: heygem/web:3.1.0
     ports:
       - "8080:80"
     depends_on:

@@ -27,10 +27,12 @@ interface Props {
   kind: Kind
   status: string
   className?: string
+  /** 叠在预览画面（视频/封面）上：用深色底保证文字可读，不改变状态色 */
+  onPreview?: boolean
 }
 
 /** 状态徽标（弱底 + 状态色文字 + 1px 描边，设计体系 §1.6） */
-export default function StatusBadge({ kind, status, className }: Props) {
+export default function StatusBadge({ kind, status, className, onPreview }: Props) {
   const { t } = useTranslation()
 
   let entry: { cls: string; icon: typeof Clock } | undefined
@@ -56,7 +58,9 @@ export default function StatusBadge({ kind, status, className }: Props) {
   const spinning = status === 'processing' || status === 'training'
 
   return (
-    <span className={`${entry.cls} ${className ?? ''}`}>
+    <span
+      className={`${entry.cls} ${onPreview ? 'bg-[rgb(var(--preview))]/70 backdrop-blur-[2px]' : ''} ${className ?? ''}`}
+    >
       <Icon className={`h-3 w-3 ${spinning ? 'animate-spin' : ''}`} aria-hidden />
       {label}
     </span>

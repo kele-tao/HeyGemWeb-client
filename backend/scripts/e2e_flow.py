@@ -1,4 +1,4 @@
-"""前端创作全链路 E2E：注册 → 上传数字人 → 上传声音 → 编辑器 → 作品库播放/下载/分享/删除。
+"""前端创作全链路 E2E：注册 → 上传数字人 → 上传声音 → 编辑器四步 → 作品库 → 分享落地页。
 
 用法（需先启动后端 8000 mock 模式与前端 8080）：
   python scripts/e2e_flow.py
@@ -17,6 +17,7 @@ from playwright.sync_api import sync_playwright
 
 BASE = "http://127.0.0.1:8080"
 API = "http://127.0.0.1:8000"
+TITLE = "E2E 全链路作品"
 
 results: list[tuple[str, bool, str]] = []
 
@@ -57,6 +58,40 @@ def wait_backend(timeout: float = 40.0) -> None:
     raise SystemExit("后端未就绪")
 
 
+def next_step(page) -> None:
+    """点击编辑器底部「下一步」（最后一步是「提交生成」）。"""
+    page.locator("button.btn-primary", has_text="下一步").first.click()
+    page.wait_for_timeout(400)
+
+
+def wait_video_done(page, timeout: float = 60.0) -> bool:
+    """作品库轮询：直到卡片出现「已完成」。"""
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        page.wait_for_timeout(1500)
+        body = page.locator("body").inner_text()
+        if TITLE in body and "已完成" in body:
+            return True
+    return False
+
+
+def share_url_of(page) -> str:
+    """读取作品分享地址（用页面内 fetch 带登录令牌查询作品列表）。"""
+    return page.evaluate(
+        """async (title) => {
+            const raw = localStorage.getItem('heygem.access')
+            if (!raw) return ''
+            const token = JSON.parse(raw).token
+            const res = await fetch('/api/videos', { headers: { Authorization: 'Bearer ' + token } })
+            if (!res.ok) return ''
+            const list = await res.json()
+            const hit = list.find((v) => v.title === title)
+            return hit && hit.share_url ? hit.share_url : ''
+        }""",
+        TITLE,
+    )
+
+
 def main() -> int:
     wait_backend()
     media = make_media()
@@ -69,7 +104,7 @@ def main() -> int:
         errors: list[str] = []
         page.on("pageerror", lambda e: errors.append(str(e)))
 
-        # 注册
+        # 1) 注册
         page.goto(BASE + "/login", wait_until="networkidle")
         page.locator('button[role="tab"]').nth(1).click()
         page.wait_for_timeout(250)
@@ -86,7 +121,7 @@ def main() -> int:
             page.wait_for_timeout(400)
         check("register", "/login" not in page.url, page.url)
 
-        # 上传数字人
+        # 2) 上传数字人
         page.goto(BASE + "/avatars", wait_until="networkidle")
         page.wait_for_timeout(800)
         page.locator("button", has_text="上传数字人").first.click()
@@ -99,7 +134,7 @@ def main() -> int:
         body = page.locator("body").inner_text()
         check("avatar-created", "E2E 数字人" in body or "处理中" in body or "可用" in body, body[:200])
 
-        # 上传声音
+        # 3) 上传声音
         page.goto(BASE + "/voices", wait_until="networkidle")
         page.wait_for_timeout(800)
         page.locator("button", has_text="克隆声音").first.click()
@@ -112,10 +147,53 @@ def main() -> int:
         body = page.locator("body").inner_text()
         check("voice-created", "E2E 声音" in body or "训练中" in body or "可用" in body, body[:200])
 
-        # 作品库（此时可能仍为空，验证渲染与筛选控件）
-        page.goto(BASE + "/works", wait_until="networkidle")
-        page.wait_for_timeout(700)
-        check("works-page", page.locator("main").count() > 0, page.url)
+        # 4) 编辑器四步：选形象 → 选声音 → 写脚本并生成配音 → 提交
+        page.goto(BASE + "/editor", wait_until="networkidle")
+        page.wait_for_timeout(1200)
+        check("editor-route", "/editor" in page.url, page.url)
+        page.locator("button[aria-pressed]").first.click()  # 选数字人
+        page.wait_for_timeout(300)
+        next_step(page)
+        page.locator("button[aria-pressed]").first.click()  # 选声音
+        page.wait_for_timeout(300)
+        next_step(page)
+        page.fill("#script-input", "大家好，这是端到端链路生成的测试口播。")
+        page.wait_for_timeout(200)
+        page.locator("button", has_text="生成配音").first.click()
+        page.wait_for_selector("audio", timeout=20000)
+        check("speech-generated", page.locator("audio").count() > 0)
+        next_step(page)
+        page.fill("#title-input", TITLE)
+        page.wait_for_timeout(200)
+        page.locator("button", has_text="提交生成").first.click()
+        page.wait_for_timeout(2500)
+        check("submit-returns-works", "/works" in page.url, page.url)
+
+        # 5) 作品库：等生成完成
+        done = wait_video_done(page)
+        check("video-succeeded", done, page.locator("body").inner_text()[:200])
+
+        # 6) 分享：点分享按钮 → 取到分享地址 → 未登录上下文可打开落地页
+        share_btn = page.locator('button[aria-label="分享"]').first
+        if share_btn.count():
+            share_btn.click()
+            page.wait_for_timeout(1200)
+        share_url = share_url_of(page)
+        check("share-issued", "/api/share/" in share_url, share_url or "<empty>")
+        token = share_url.rsplit("/api/share/", 1)[-1] if "/api/share/" in share_url else ""
+
+        guest = browser.new_context(viewport={"width": 1440, "height": 900})
+        gpage = guest.new_page()
+        gpage.goto(f"{BASE}/s/{token}", wait_until="networkidle")
+        gpage.wait_for_timeout(1200)
+        gbody = gpage.locator("body").inner_text()
+        check("share-page-opens-public", "/login" not in gpage.url and TITLE in gbody, gpage.url)
+        check("share-page-has-video", gpage.locator("video").count() > 0, gbody[:200])
+        gpage.goto(f"{BASE}/s/not-a-real-token", wait_until="networkidle")
+        gpage.wait_for_timeout(1200)
+        gcheck = gpage.locator("body").inner_text()
+        check("share-page-invalid-state", "分享链接已失效" in gcheck, gcheck[:200])
+        guest.close()
 
         check("no-page-errors", len(errors) == 0, " | ".join(errors[:2]))
         if errors:

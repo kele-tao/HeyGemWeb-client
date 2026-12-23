@@ -111,7 +111,10 @@ export default function AppLayout() {
           onSwitchLang={switchLang}
         />
         <main className="min-w-0 flex-1 overflow-y-auto overflow-x-hidden">
-          <Outlet />
+          {/* 路由内容淡入上移 8px（设计体系 §1.5 允许的页面转场）；按路径 key 重播 */}
+          <div key={location.pathname} className="h-full animate-slide-up">
+            <Outlet />
+          </div>
         </main>
       </div>
     </div>

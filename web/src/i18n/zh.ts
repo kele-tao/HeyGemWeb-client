@@ -106,6 +106,9 @@ export default {
     emptyFiltered: '没有符合条件的作品',
     emptyFilteredDesc: '试试调整搜索关键词或状态筛选。',
     clearFilter: '清除筛选',
+    stepAvatar: '上传 30 秒人脸视频，创建数字人形象',
+    stepVoice: '上传或克隆一段声音',
+    stepCreate: '在创作页写脚本并提交生成',
     queuePosition: '队列第 {{n}} 位',
     progress: '{{n}}%',
     errorLabel: '失败原因',
@@ -375,6 +378,23 @@ export default {
     desc: '你要找的页面可能已被移动或删除。',
     home: '回到工作台',
     back: '返回上一页',
+  },
+
+  share: {
+    loading: '正在打开分享的作品…',
+    invalidTitle: '分享链接已失效',
+    invalidDesc: '该作品可能已被作者删除，或分享已被取消。',
+    loadFailTitle: '分享内容加载失败',
+    loadFailDesc: '网络异常，请稍后重试。',
+    retry: '重新加载',
+    goHome: '前往 HeyGem',
+    createOwn: '创作我的数字人视频',
+    download: '下载视频',
+    duration: '时长',
+    publishedAt: '发布时间',
+    untitled: '未命名作品',
+    pageTitle: '{{title}} · HeyGem 分享',
+    footer: '由 HeyGem 数字人创作平台生成 · 本页仅展示这一个作品',
   },
 
   error: {

@@ -36,7 +36,8 @@ export default function WeeklyPace({ videos }: Props) {
           {t('home.weeklyPaceEmpty')}
         </p>
       ) : (
-        <div className="flex h-20 items-end gap-1.5" role="img" aria-label={t('home.weeklyPace')}>
+        // 列必须拉伸到容器高度（items-stretch），否则柱状区没有可用高度会塌成 0
+        <div className="flex h-20 items-stretch gap-1.5" role="img" aria-label={t('home.weeklyPace')}>
           {trend.map((d, i) => {
             const height = d.count > 0 ? Math.max(8, (d.count / max) * 100) : 2
             const today = i === trend.length - 1

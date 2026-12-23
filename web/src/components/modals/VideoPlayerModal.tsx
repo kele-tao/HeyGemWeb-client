@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { Download, Film } from 'lucide-react'
+import { Download, Film, Share2 } from 'lucide-react'
 import Modal from '@/components/feedback/Modal'
 import StatusBadge from '@/components/ui/StatusBadge'
 import { formatDateTime, formatDuration } from '@/lib/utils'
@@ -9,9 +9,11 @@ interface Props {
   video: Video | null
   onClose: () => void
   onDownload: () => void
+  /** 分享落地页链接（未提供时不显示分享入口） */
+  onShare?: () => void
 }
 
-export default function VideoPlayerModal({ video, onClose, onDownload }: Props) {
+export default function VideoPlayerModal({ video, onClose, onDownload, onShare }: Props) {
   const { t } = useTranslation()
   if (!video) return null
 
@@ -58,6 +60,12 @@ export default function VideoPlayerModal({ video, onClose, onDownload }: Props) 
               <button type="button" onClick={onDownload} className="btn-primary w-full">
                 <Download className="h-4 w-4" aria-hidden />
                 {t('works.download')}
+              </button>
+            )}
+            {onShare && video.status === 'success' && (
+              <button type="button" onClick={onShare} className="btn-secondary w-full">
+                <Share2 className="h-4 w-4" aria-hidden />
+                {t('common.share')}
               </button>
             )}
             <button type="button" onClick={onClose} className="btn-secondary w-full">

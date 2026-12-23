@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ChevronRight, Film, Mic, UserCircle2, X } from 'lucide-react'
+import { ChevronRight, Film, Mic, Sparkles, UserCircle2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import Modal from './Modal'
 
@@ -12,7 +12,7 @@ interface OnboardingProps {
 }
 
 const STEPS = [
-  { icon: UserCircle2, titleKey: 'onboarding.step1Title', descKey: 'onboarding.step1Desc' },
+  { icon: Sparkles, titleKey: 'onboarding.step1Title', descKey: 'onboarding.step1Desc' },
   { icon: UserCircle2, titleKey: 'onboarding.step2Title', descKey: 'onboarding.step2Desc' },
   { icon: Mic, titleKey: 'onboarding.step3Title', descKey: 'onboarding.step3Desc' },
   { icon: Film, titleKey: 'onboarding.step4Title', descKey: 'onboarding.step4Desc' },
@@ -60,7 +60,7 @@ export default function Onboarding({ force = false, onClose }: OnboardingProps =
   const Icon = current.icon
 
   return (
-    <Modal open={open} onClose={finish} size="md">
+    <Modal open={open} onClose={finish} size="md" hideClose>
       <div className="p-6">
         <div className="mb-4 flex items-center gap-3">
           <div className="flex h-11 w-11 items-center justify-center rounded-lg border border-[rgb(var(--hairline))] bg-[rgb(var(--surface-2))] text-[rgb(var(--accent))]">
@@ -74,15 +74,6 @@ export default function Onboarding({ force = false, onClose }: OnboardingProps =
               {t(current.titleKey)}
             </h2>
           </div>
-          <button
-            type="button"
-            onClick={finish}
-            className="btn btn-ghost btn-icon btn-sm ml-auto"
-            aria-label={t('onboarding.skip')}
-            title={t('onboarding.skip')}
-          >
-            <X className="h-4 w-4" />
-          </button>
         </div>
 
         <p className="text-sm leading-relaxed text-[rgb(var(--text-2))] text-pretty">
@@ -108,7 +99,12 @@ export default function Onboarding({ force = false, onClose }: OnboardingProps =
         </div>
 
         <div className="mt-6 flex justify-end gap-2">
-          <button type="button" onClick={finish} className="btn-ghost btn-sm">
+          <button
+            type="button"
+            onClick={finish}
+            className="btn-ghost btn-sm"
+            aria-label={t('onboarding.skip')}
+          >
             {t('onboarding.skip')}
           </button>
           {step > 0 && (

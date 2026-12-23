@@ -6,6 +6,8 @@ interface EmptyStateProps {
   title: string
   description?: string
   action?: ReactNode
+  /** 操作之外的补充引导（如上手步骤），居中显示在操作下方 */
+  extra?: ReactNode
   className?: string
 }
 
@@ -15,6 +17,7 @@ export default function EmptyState({
   title,
   description,
   action,
+  extra,
   className,
 }: EmptyStateProps) {
   return (
@@ -34,6 +37,7 @@ export default function EmptyState({
         </p>
       )}
       {action && <div className="mt-5">{action}</div>}
+      {extra && <div className="mt-6 w-full">{extra}</div>}
     </div>
   )
 }

@@ -28,7 +28,7 @@ spec:
     spec:
       containers:
         - name: backend
-          image: heygem/backend:3.0.0
+          image: heygem/backend:3.1.0
           command: ["python", "main.py"]
           ports:
             - containerPort: 8000

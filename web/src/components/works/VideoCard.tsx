@@ -74,7 +74,7 @@ export default function VideoCard({
         <div className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-black/55 to-transparent" />
 
         <div className="absolute left-2 top-2 flex flex-wrap items-center gap-1.5">
-          <StatusBadge kind="video" status={video.status} />
+          <StatusBadge kind="video" status={video.status} onPreview />
           {video.status === 'queued' && video.queue_position != null && (
             <span className="badge-neutral bg-black/55 text-white/80">
               <Clock className="h-3 w-3" aria-hidden />

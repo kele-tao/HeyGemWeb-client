@@ -106,6 +106,9 @@ export default {
     emptyFiltered: 'No matching works',
     emptyFilteredDesc: 'Try a different keyword or status filter.',
     clearFilter: 'Clear filters',
+    stepAvatar: 'Upload a 30s face video to create an avatar',
+    stepVoice: 'Upload an audio sample or clone a voice',
+    stepCreate: 'Write a script in the editor and submit',
     queuePosition: 'Queue #{{n}}',
     progress: '{{n}}%',
     errorLabel: 'Reason',
@@ -375,6 +378,23 @@ export default {
     desc: 'The page you are looking for may have moved or been deleted.',
     home: 'Back to workspace',
     back: 'Go back',
+  },
+
+  share: {
+    loading: 'Opening the shared work...',
+    invalidTitle: 'This share link is no longer valid',
+    invalidDesc: 'The author may have deleted the work or revoked the share.',
+    loadFailTitle: 'Could not load the shared work',
+    loadFailDesc: 'Network error, please retry later.',
+    retry: 'Reload',
+    goHome: 'Go to HeyGem',
+    createOwn: 'Create my own digital human video',
+    download: 'Download video',
+    duration: 'Duration',
+    publishedAt: 'Published',
+    untitled: 'Untitled work',
+    pageTitle: '{{title}} · HeyGem Share',
+    footer: 'Generated with HeyGem Studio · This page shows a single work only',
   },
 
   error: {

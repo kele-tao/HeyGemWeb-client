@@ -17,8 +17,28 @@ BACKEND_ROOT = Path(__file__).resolve().parent.parent
 _TMP_DIRS: list[Path] = []
 
 
+def _tmp_base() -> Path:
+    """临时根目录：Windows 上避开过长的会话临时路径。
+
+    试听缓存的相对路径本身约 160 字符（cache/auditions/<uid>/<vid>/<sha256>.wav），
+    若临时根再叠上会话级长目录，总长会越过 Windows MAX_PATH(260) 导致建文件失败。
+    """
+    base = Path(tempfile.gettempdir())
+    if os.name != "nt" or len(str(base)) <= 70:
+        return base
+    local = os.environ.get("LOCALAPPDATA")
+    if not local:
+        return base
+    alt = Path(local) / "Temp"
+    try:
+        alt.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        return base
+    return alt if len(str(alt)) + 160 < 260 else base
+
+
 def _root() -> Path:
-    root = Path(tempfile.mkdtemp(prefix="heygem-test-"))
+    root = Path(tempfile.mkdtemp(prefix="heygem-test-", dir=str(_tmp_base())))
     _TMP_DIRS.append(root)
     return root
 

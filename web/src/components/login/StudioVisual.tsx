@@ -30,7 +30,7 @@ export function StudioVisual() {
       <div className="relative flex items-center justify-between">
         <HeyGemLogo size={30} />
         <span className="rounded-full border border-white/10 px-2 py-0.5 text-[11px] tracking-[0.08em] text-white/50">
-          v3.0
+          v3.1
         </span>
       </div>
 
